@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns="https://example.org/ontologies/encrypted-traffic-anomaly#"
+     xml:base="https://example.org/ontologies/encrypted-traffic-anomaly"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+     xmlns:onto="https://example.org/ontologies/encrypted-traffic-anomaly#">
+
+    <owl:Ontology rdf:about="https://example.org/ontologies/encrypted-traffic-anomaly">
+        <rdfs:label xml:lang="ru">Онтология выявления аномалий в зашифрованных каналах связи</rdfs:label>
+        <rdfs:comment xml:lang="ru">Онтология описывает выявление аномалий по статистическим метаданным сетевых потоков без расшифрования полезной нагрузки и без глубокой инспекции пакетов (DPI). Включены туннельные протоколы, экспериментальный стенд из двух виртуальных серверов, инструменты перехвата, модели машинного обучения и меры реагирования.</rdfs:comment>
+    </owl:Ontology>
+
+    <owl:Class rdf:about="#TunnelProtocol">
+        <rdfs:label xml:lang="ru">Туннельный протокол</rdfs:label>
+    </owl:Class>
+    <owl:Class rdf:about="#VPNProtocol">
+        <rdfs:label xml:lang="ru">VPN-протокол</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#TunnelProtocol"/>
+    </owl:Class>
+    <owl:Class rdf:about="#WireGuard">
+        <rdfs:label xml:lang="ru">Протокол WireGuard</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#VPNProtocol"/>
+    </owl:Class>
+    <owl:Class rdf:about="#OpenVPN">
+        <rdfs:label xml:lang="ru">Протокол OpenVPN</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#VPNProtocol"/>
+    </owl:Class>
+    <owl:Class rdf:about="#IPsec">
+        <rdfs:label xml:lang="ru">Протокол IPsec</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#VPNProtocol"/>
+    </owl:Class>
+    <owl:Class rdf:about="#TransportLayerProtocol">
+        <rdfs:label xml:lang="ru">Протокол транспортного уровня</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#TunnelProtocol"/>
+    </owl:Class>
+    <owl:Class rdf:about="#TLS">
+        <rdfs:label xml:lang="ru">Протокол TLS</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#TransportLayerProtocol"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="#NetworkTraffic">
+        <rdfs:label xml:lang="ru">Сетевой трафик</rdfs:label>
+        <rdfs:comment xml:lang="ru">Трафик классифицируется по метаданным сетевых потоков; содержимое зашифрованных пакетов не расшифровывается.</rdfs:comment>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#transmittedViaProtocol"/>
+                <owl:someValuesFrom rdf:resource="#TunnelProtocol"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#hasMetadata"/>
+                <owl:someValuesFrom rdf:resource="#FlowMetadata"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#generatedByNode"/>
+                <owl:someValuesFrom rdf:resource="#TrafficGenerator"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+    <owl:Class rdf:about="#EncryptedTraffic">
+        <rdfs:label xml:lang="ru">Зашифрованный сетевой трафик</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#NetworkTraffic"/>
+    </owl:Class>
+    <owl:Class rdf:about="#NormalTraffic">
+        <rdfs:label xml:lang="ru">Штатный трафик</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#NetworkTraffic"/>
+        <owl:disjointWith rdf:resource="#AnomalousTraffic"/>
+    </owl:Class>
+    <owl:Class rdf:about="#WebTraffic">
+        <rdfs:label xml:lang="ru">Web-трафик</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#NormalTraffic"/>
+    </owl:Class>
+    <owl:Class rdf:about="#FileTransferTraffic">
+        <rdfs:label xml:lang="ru">Трафик передачи файлов</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#NormalTraffic"/>
+    </owl:Class>
+    <owl:Class rdf:about="#VoIPTraffic">
+        <rdfs:label xml:lang="ru">VoIP-трафик</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#NormalTraffic"/>
+    </owl:Class>
+    <owl:Class rdf:about="#AnomalousTraffic">
+        <rdfs:label xml:lang="ru">Аномальный трафик</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#NetworkTraffic"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#initiatesResponse"/>
+                <owl:someValuesFrom rdf:resource="#ResponseMeasure"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+    <owl:Class rdf:about="#NetworkAttack">
+        <rdfs:label xml:lang="ru">Сетевая атака</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#AnomalousTraffic"/>
+    </owl:Class>
+    <owl:Class rdf:about="#NetworkScanning">
+        <rdfs:label xml:lang="ru">Сканирование сети и портов</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#AnomalousTraffic"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="#FlowMetadata">
+        <rdfs:label xml:lang="ru">Метаданные потока</rdfs:label>
+        <rdfs:comment xml:lang="ru">Статистические признаки включают размеры пакетов, межпакетные интервалы, соотношение входящего и исходящего трафика и направление пакетов.</rdfs:comment>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#capturedAtNode"/>
+                <owl:someValuesFrom rdf:resource="#AnalysisGateway"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#extractedByTool"/>
+                <owl:someValuesFrom rdf:resource="#CaptureTool"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#analyzedByModel"/>
+                <owl:someValuesFrom rdf:resource="#MLModel"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+    <owl:Class rdf:about="#VolumeMetrics">
+        <rdfs:label xml:lang="ru">Объемные метрики</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#FlowMetadata"/>
+    </owl:Class>
+    <owl:Class rdf:about="#PacketSize">
+        <rdfs:label xml:lang="ru">Размер пакета</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#VolumeMetrics"/>
+    </owl:Class>
+    <owl:Class rdf:about="#InboundOutboundRatio">
+        <rdfs:label xml:lang="ru">Соотношение входящего и исходящего трафика</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#VolumeMetrics"/>
+    </owl:Class>
+    <owl:Class rdf:about="#TemporalMetrics">
+        <rdfs:label xml:lang="ru">Временные метрики</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#FlowMetadata"/>
+    </owl:Class>
+    <owl:Class rdf:about="#InterPacketInterval">
+        <rdfs:label xml:lang="ru">Межпакетный интервал</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#TemporalMetrics"/>
+    </owl:Class>
+    <owl:Class rdf:about="#TopologicalMetrics">
+        <rdfs:label xml:lang="ru">Топологические метрики</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#FlowMetadata"/>
+    </owl:Class>
+    <owl:Class rdf:about="#PacketDirection">
+        <rdfs:label xml:lang="ru">Направление пакета</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#TopologicalMetrics"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="#TestbedNode">
+        <rdfs:label xml:lang="ru">Узел экспериментального стенда</rdfs:label>
+    </owl:Class>
+    <owl:Class rdf:about="#TrafficGenerator">
+        <rdfs:label xml:lang="ru">Генератор трафика</rdfs:label>
+        <rdfs:comment xml:lang="ru">VPS 1 формирует штатный и аномальный трафик и направляет его в защищенный туннель.</rdfs:comment>
+        <rdfs:subClassOf rdf:resource="#TestbedNode"/>
+    </owl:Class>
+    <owl:Class rdf:about="#AnalysisGateway">
+        <rdfs:label xml:lang="ru">Шлюз анализа</rdfs:label>
+        <rdfs:comment xml:lang="ru">VPS 2 перехватывает метаданные без расшифрования трафика, выполняет потоковую классификацию, дообучает модель, регистрирует события и блокирует угрозы.</rdfs:comment>
+        <rdfs:subClassOf rdf:resource="#TestbedNode"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="#AnalysisTool">
+        <rdfs:label xml:lang="ru">Средство анализа</rdfs:label>
+        <rdfs:comment xml:lang="ru">Анализ метаданных выполняется без дешифрования трафика.</rdfs:comment>
+    </owl:Class>
+    <owl:Class rdf:about="#CaptureTool">
+        <rdfs:label xml:lang="ru">Инструмент перехвата</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#AnalysisTool"/>
+    </owl:Class>
+    <owl:Class rdf:about="#Tshark">
+        <rdfs:label xml:lang="ru">Инструмент Tshark для перехвата метаданных</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#CaptureTool"/>
+    </owl:Class>
+    <owl:Class rdf:about="#Tcpdump">
+        <rdfs:label xml:lang="ru">Инструмент Tcpdump для перехвата метаданных</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#CaptureTool"/>
+    </owl:Class>
+    <owl:Class rdf:about="#MLModel">
+        <rdfs:label xml:lang="ru">Модель машинного обучения</rdfs:label>
+        <rdfs:comment xml:lang="ru">Модели с учителем и без учителя используются для потоковой классификации метаданных и могут дообучаться по мере поступления новых данных.</rdfs:comment>
+        <rdfs:subClassOf rdf:resource="#AnalysisTool"/>
+    </owl:Class>
+    <owl:Class rdf:about="#SupervisedLearning">
+        <rdfs:label xml:lang="ru">Обучение с учителем</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#MLModel"/>
+    </owl:Class>
+    <owl:Class rdf:about="#UnsupervisedAnomalyDetection">
+        <rdfs:label xml:lang="ru">Обнаружение аномалий без учителя</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#MLModel"/>
+    </owl:Class>
+
+    <owl:Class rdf:about="#ResponseMeasure">
+        <rdfs:label xml:lang="ru">Мера реагирования</rdfs:label>
+    </owl:Class>
+    <owl:Class rdf:about="#PassiveMeasure">
+        <rdfs:label xml:lang="ru">Пассивная мера</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#ResponseMeasure"/>
+    </owl:Class>
+    <owl:Class rdf:about="#EventLogging">
+        <rdfs:label xml:lang="ru">Запись события в логи</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#PassiveMeasure"/>
+    </owl:Class>
+    <owl:Class rdf:about="#ActiveMeasure">
+        <rdfs:label xml:lang="ru">Активная мера</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#ResponseMeasure"/>
+    </owl:Class>
+    <owl:Class rdf:about="#ConnectionBlocking">
+        <rdfs:label xml:lang="ru">Блокировка соединения</rdfs:label>
+        <rdfs:subClassOf rdf:resource="#ActiveMeasure"/>
+    </owl:Class>
+
+    <owl:ObjectProperty rdf:about="#transmittedViaProtocol">
+        <rdfs:label xml:lang="ru">передается через протокол</rdfs:label>
+        <rdfs:domain rdf:resource="#NetworkTraffic"/>
+        <rdfs:range rdf:resource="#TunnelProtocol"/>
+    </owl:ObjectProperty>
+    <owl:ObjectProperty rdf:about="#hasMetadata">
+        <rdfs:label xml:lang="ru">имеет метаданные</rdfs:label>
+        <rdfs:domain rdf:resource="#NetworkTraffic"/>
+        <rdfs:range rdf:resource="#FlowMetadata"/>
+    </owl:ObjectProperty>
+    <owl:ObjectProperty rdf:about="#generatedByNode">
+        <rdfs:label xml:lang="ru">генерируется узлом</rdfs:label>
+        <rdfs:domain rdf:resource="#NetworkTraffic"/>
+        <rdfs:range rdf:resource="#TrafficGenerator"/>
+    </owl:ObjectProperty>
+    <owl:ObjectProperty rdf:about="#capturedAtNode">
+        <rdfs:label xml:lang="ru">перехватывается на узле</rdfs:label>
+        <rdfs:domain rdf:resource="#FlowMetadata"/>
+        <rdfs:range rdf:resource="#AnalysisGateway"/>
+    </owl:ObjectProperty>
+    <owl:ObjectProperty rdf:about="#extractedByTool">
+        <rdfs:label xml:lang="ru">извлекается инструментом</rdfs:label>
+        <rdfs:domain rdf:resource="#FlowMetadata"/>
+        <rdfs:range rdf:resource="#CaptureTool"/>
+    </owl:ObjectProperty>
+    <owl:ObjectProperty rdf:about="#analyzedByModel">
+        <rdfs:label xml:lang="ru">анализируется моделью</rdfs:label>
+        <rdfs:domain rdf:resource="#FlowMetadata"/>
+        <rdfs:range rdf:resource="#MLModel"/>
+    </owl:ObjectProperty>
+    <owl:ObjectProperty rdf:about="#classifiesTraffic">
+        <rdfs:label xml:lang="ru">классифицирует трафик</rdfs:label>
+        <rdfs:domain rdf:resource="#MLModel"/>
+        <rdfs:range rdf:resource="#NetworkTraffic"/>
+    </owl:ObjectProperty>
+    <owl:ObjectProperty rdf:about="#initiatesResponse">
+        <rdfs:label xml:lang="ru">инициирует реакцию</rdfs:label>
+        <rdfs:domain rdf:resource="#AnomalousTraffic"/>
+        <rdfs:range rdf:resource="#ResponseMeasure"/>
+    </owl:ObjectProperty>
+
+    <owl:DatatypeProperty rdf:about="#requiresDecryption">
+        <rdfs:label xml:lang="ru">требует дешифрования</rdfs:label>
+        <rdfs:domain rdf:resource="#AnalysisTool"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    </owl:DatatypeProperty>
+    <owl:DatatypeProperty rdf:about="#averagePacketSizeBytes">
+        <rdfs:label xml:lang="ru">средний размер пакета, байт</rdfs:label>
+        <rdfs:domain rdf:resource="#NetworkTraffic"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    </owl:DatatypeProperty>
+    <owl:DatatypeProperty rdf:about="#interPacketIntervalMs">
+        <rdfs:label xml:lang="ru">межпакетный интервал, мс</rdfs:label>
+        <rdfs:domain rdf:resource="#NetworkTraffic"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#float"/>
+    </owl:DatatypeProperty>
+    <owl:DatatypeProperty rdf:about="#criticalityLevel">
+        <rdfs:label xml:lang="ru">уровень критичности</rdfs:label>
+        <rdfs:domain rdf:resource="#AnomalousTraffic"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    </owl:DatatypeProperty>
+
+    <owl:NamedIndividual rdf:about="#Tunnel_WireGuard_01">
+        <rdf:type rdf:resource="#WireGuard"/>
+        <rdfs:label xml:lang="ru">Туннель WireGuard 01</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#Server_VPS1_Client">
+        <rdf:type rdf:resource="#TrafficGenerator"/>
+        <rdfs:label xml:lang="ru">Сервер VPS 1 — клиент и генератор трафика</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#Server_VPS2_Gateway">
+        <rdf:type rdf:resource="#AnalysisGateway"/>
+        <rdfs:label xml:lang="ru">Сервер VPS 2 — шлюз анализа</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#Sniffer_Tshark">
+        <rdf:type rdf:resource="#Tshark"/>
+        <rdfs:label xml:lang="ru">Сниффер Tshark</rdfs:label>
+        <onto:requiresDecryption rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</onto:requiresDecryption>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#Sniffer_Tcpdump">
+        <rdf:type rdf:resource="#Tcpdump"/>
+        <rdfs:label xml:lang="ru">Сниффер Tcpdump</rdfs:label>
+        <onto:requiresDecryption rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</onto:requiresDecryption>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#ML_Model_Stream">
+        <rdf:type rdf:resource="#UnsupervisedAnomalyDetection"/>
+        <rdfs:label xml:lang="ru">Модель машинного обучения для потокового обнаружения</rdfs:label>
+        <onto:requiresDecryption rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</onto:requiresDecryption>
+        <onto:classifiesTraffic rdf:resource="#Flow_VoIP_Normal"/>
+        <onto:classifiesTraffic rdf:resource="#Flow_Port_Scan"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#Metric_IAT_01">
+        <rdf:type rdf:resource="#InterPacketInterval"/>
+        <rdfs:label xml:lang="ru">Метрика межпакетного интервала 01</rdfs:label>
+        <onto:capturedAtNode rdf:resource="#Server_VPS2_Gateway"/>
+        <onto:extractedByTool rdf:resource="#Sniffer_Tshark"/>
+        <onto:analyzedByModel rdf:resource="#ML_Model_Stream"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#Metric_PacketSize_01">
+        <rdf:type rdf:resource="#PacketSize"/>
+        <rdfs:label xml:lang="ru">Метрика размера пакета 01</rdfs:label>
+        <onto:capturedAtNode rdf:resource="#Server_VPS2_Gateway"/>
+        <onto:extractedByTool rdf:resource="#Sniffer_Tcpdump"/>
+        <onto:analyzedByModel rdf:resource="#ML_Model_Stream"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#Flow_VoIP_Normal">
+        <rdf:type rdf:resource="#VoIPTraffic"/>
+        <rdf:type rdf:resource="#EncryptedTraffic"/>
+        <rdfs:label xml:lang="ru">Штатный поток VoIP</rdfs:label>
+        <onto:transmittedViaProtocol rdf:resource="#Tunnel_WireGuard_01"/>
+        <onto:generatedByNode rdf:resource="#Server_VPS1_Client"/>
+        <onto:hasMetadata rdf:resource="#Metric_PacketSize_01"/>
+        <onto:averagePacketSizeBytes rdf:datatype="http://www.w3.org/2001/XMLSchema#float">160.0</onto:averagePacketSizeBytes>
+        <onto:interPacketIntervalMs rdf:datatype="http://www.w3.org/2001/XMLSchema#float">20.0</onto:interPacketIntervalMs>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#Flow_Port_Scan">
+        <rdf:type rdf:resource="#NetworkScanning"/>
+        <rdf:type rdf:resource="#EncryptedTraffic"/>
+        <rdfs:label xml:lang="ru">Поток сканирования портов</rdfs:label>
+        <onto:transmittedViaProtocol rdf:resource="#Tunnel_WireGuard_01"/>
+        <onto:generatedByNode rdf:resource="#Server_VPS1_Client"/>
+        <onto:hasMetadata rdf:resource="#Metric_IAT_01"/>
+        <onto:initiatesResponse rdf:resource="#Action_Block_IP"/>
+        <onto:initiatesResponse rdf:resource="#Action_Log_Event"/>
+        <onto:averagePacketSizeBytes rdf:datatype="http://www.w3.org/2001/XMLSchema#float">64.0</onto:averagePacketSizeBytes>
+        <onto:interPacketIntervalMs rdf:datatype="http://www.w3.org/2001/XMLSchema#float">0.5</onto:interPacketIntervalMs>
+        <onto:criticalityLevel rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Высокий</onto:criticalityLevel>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#Action_Block_IP">
+        <rdf:type rdf:resource="#ConnectionBlocking"/>
+        <rdfs:label xml:lang="ru">Действие: блокировка IP-соединения</rdfs:label>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="#Action_Log_Event">
+        <rdf:type rdf:resource="#EventLogging"/>
+        <rdfs:label xml:lang="ru">Действие: запись события в лог</rdfs:label>
+    </owl:NamedIndividual>
+
+</rdf:RDF>

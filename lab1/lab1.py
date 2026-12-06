@@ -277,7 +277,8 @@ def run_kmeans(df):
 
     start_time = time.perf_counter()
 
-    # Координаты широты и долготы используются как признаки.
+    # K-means обучается в градусах широты и долготы. Это приближение:
+    # евклидово расстояние в этих признаках не равно расстоянию по сфере.
     X = df[["lat", "lon"]].to_numpy(dtype=float)
 
     max_k = min(MAX_K, len(df) - 1)
@@ -309,6 +310,8 @@ def run_kmeans(df):
     result = df.copy()
     result["cluster"] = labels + 1
 
+    # Силуэт оценивает уже полученную разметку общей географической
+    # метрикой (гаверсинусом), хотя оптимизация K-means шла в градусах.
     distance_matrix = calculate_distance_matrix(df)
     silhouette = None
 

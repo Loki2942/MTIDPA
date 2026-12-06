@@ -1,0 +1,20 @@
+{
+  "seed": 42,
+  "dataset_size": 500,
+  "train_size": 400,
+  "test_size": 100,
+  "class_counts": {
+    "отвратительные": 125,
+    "плохие": 125,
+    "средние": 125,
+    "хорошие": 125
+  },
+  "model": "KNeighborsClassifier",
+  "n_neighbors": 5,
+  "metric": "euclidean",
+  "accuracy": 0.94,
+  "best_branch": "Филиал_008",
+  "best_rating": 97.67996015151516,
+  "worst_branch": "Филиал_006",
+  "worst_rating": 2.456223333333334
+}
